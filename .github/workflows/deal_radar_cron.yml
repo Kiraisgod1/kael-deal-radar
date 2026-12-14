@@ -26,10 +26,12 @@ jobs:
           DISCORD_VIP_WEBHOOK: ${{ secrets.DISCORD_VIP_WEBHOOK }}
           DISCORD_PUBLIC_WEBHOOK: ${{ secrets.DISCORD_PUBLIC_WEBHOOK }}
         run: python -X utf8 radar_runner.py
-      - name: Persist SQLite Deduplication State
+      - name: Rebuild SEO Traffic Magnet (GitHub Pages)
+        run: python -X utf8 build_seo_site.py
+      - name: Persist SQLite Deduplication State & SEO Docs
         run: |
           git config user.name "kael-radar-bot"
           git config user.email "Kiraisgod1@users.noreply.github.com"
-          git add -f data/radar_state.db
-          git diff --staged --quiet || git commit -m "chore: update radar_state.db [skip ci]"
+          git add -f data/radar_state.db docs/
+          git diff --staged --quiet || git commit -m "chore: update radar_state.db and SEO docs [skip ci]"
           git push

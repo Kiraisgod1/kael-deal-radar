@@ -43,6 +43,16 @@ def get_conn() -> sqlite3.Connection:
         )
         """
     )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS used_txids (
+            txid TEXT PRIMARY KEY,
+            telegram_user_id INTEGER NOT NULL,
+            amount_usdt REAL NOT NULL,
+            verified_at TEXT NOT NULL
+        )
+        """
+    )
     conn.commit()
     return conn
 
@@ -161,3 +171,17 @@ def upsert_vip_member(
     )
     conn.commit()
     return expires
+
+
+def is_txid_used(conn: sqlite3.Connection, txid: str) -> bool:
+    row = conn.execute("SELECT 1 FROM used_txids WHERE txid = ?", (txid.lower().strip(),)).fetchone()
+    return row is not None
+
+
+def record_used_txid(conn: sqlite3.Connection, txid: str, telegram_user_id: int, amount_usdt: float) -> None:
+    now_iso = datetime.now(timezone.utc).isoformat()
+    conn.execute(
+        "INSERT OR IGNORE INTO used_txids (txid, telegram_user_id, amount_usdt, verified_at) VALUES (?, ?, ?, ?)",
+        (txid.lower().strip(), telegram_user_id, float(amount_usdt), now_iso),
+    )
+    conn.commit()

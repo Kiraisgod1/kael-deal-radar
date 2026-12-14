@@ -1,0 +1,19 @@
+name: Daily VIP Expiration Cron
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render /cron/expire-members
+        run: |
+          if [ -z "${{ secrets.RENDER_SERVICE_URL }}" ]; then
+            echo "RENDER_SERVICE_URL not set; skipping."
+            exit 0
+          fi
+          curl -fsSL -X POST "${{ secrets.RENDER_SERVICE_URL }}/cron/expire-members" \
+            -H "X-Webhook-Secret: ${{ secrets.PAYMENT_WEBHOOK_SECRET }}"

@@ -43,13 +43,20 @@ def maybe_groq_boost(item: dict) -> dict:
             f"Evaluate this opportunity for ROI/urgency in 1 short Spanish sentence (max 22 words): "
             f"Title: {item['title']} | Info: {item['compensation_or_deal']} | Source: {item['source']}"
         )
-        resp = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
-            messages=[{"role": "user", "content": prompt}],
-            max_tokens=60,
-            temperature=0.2,
-        )
-        item["ai_note"] = (resp.choices[0].message.content or "").strip()
+        for model_name in ("openai/gpt-oss-20b", "qwen/qwen3.8-27b", "llama-3.1-8b-instant"):
+            try:
+                resp = client.chat.completions.create(
+                    model=model_name,
+                    messages=[{"role": "user", "content": prompt}],
+                    max_tokens=70,
+                    temperature=0.2,
+                )
+                txt = (resp.choices[0].message.content or "").strip()
+                if txt:
+                    item["ai_note"] = txt
+                    break
+            except Exception:
+                continue
     except Exception:
         pass
     return item
