@@ -11,7 +11,13 @@ services:
         sync: false
       - key: TELEGRAM_VIP_CHAT_ID
         sync: false
+      - key: TELEGRAM_PUBLIC_CHAT_ID
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
       - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: PAYPAL_ME_URL
         sync: false
       - key: WHOP_CHECKOUT_URL
         sync: false
