@@ -50,16 +50,20 @@ def telegram_update(update: dict):
     if not chat_id:
         return {"ok": True}
 
-    whop_url = os.getenv("WHOP_CHECKOUT_URL", "https://whop.com/your-vip-pass")
-    usdt_addr = os.getenv("USDT_TRC20_ADDRESS", "CONFIGURAR_WALLET_USDT_TRC20")
+    paypal_url = os.getenv("PAYPAL_ME_URL", "https://paypal.me/davidubai").strip().rstrip("/")
+    usdt_addr = os.getenv("USDT_TRC20_ADDRESS", "TBmBn6v5Yr1F4VwvZQ19KpsLmtf1Vm9Lu5").strip()
+    whop_url = os.getenv("WHOP_CHECKOUT_URL", "").strip()
 
     if text.startswith("/start") or text.startswith("/vip"):
+        whop_line = f"🌐 <b>Tarjeta / Whop:</b> {whop_url}?d={uid}\n" if whop_url and "your-vip-pass" not in whop_url else ""
         reply = (
             "⚡ <b>Kael Alpha Radar VIP</b>\n\n"
             "Recibe contratos remotos AI/Tech ($80K+) y chollos SaaS/Dominios <b>30 minutos antes</b> que el canal público.\n\n"
-            f"💳 <b>PayPal / Tarjeta (Whop):</b> {whop_url}?d={uid}\n"
-            f"🪙 <b>USDT (TRC20/Binance):</b> <code>{usdt_addr}</code> ($19/mes)\n\n"
-            "Tras pagar, tu enlace único de acceso al grupo VIP se envía automáticamente aquí."
+            f"💳 <b>PayPal directo ($19/mes):</b> {paypal_url}/19\n"
+            f"🪙 <b>USDT (TRC20 / Binance):</b> <code>{usdt_addr}</code> ($19/mes)\n"
+            f"{whop_line}\n"
+            f"🆔 Tu ID Telegram: <code>{uid}</code>\n"
+            "Tras pagar, responde aquí con tu referencia / TXID (o espera la confirmación automática) y usa /status para verificar tu acceso."
         )
         _tg_call("sendMessage", {"chat_id": chat_id, "text": reply, "parse_mode": "HTML"})
     elif text.startswith("/status"):
