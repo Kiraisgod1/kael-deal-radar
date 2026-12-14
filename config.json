@@ -1,0 +1,16 @@
+{
+  "radar_name": "Kael Alpha Opportunity & Deal Radar",
+  "vip_price_usd": 19,
+  "public_delay_minutes": 30,
+  "min_vip_score": 60,
+  "max_alerts_per_run": 8,
+  "remote_keywords": [
+    "ai", "python", "automation", "llm", "agent", "backend", "scraper",
+    "data", "engineer", "principal", "staff", "devops", "fullstack", "fastapi", "typescript"
+  ],
+  "reddit_subs": ["LifetimeDeals", "SaaS", "SideProject", "Entrepreneur"],
+  "deal_keywords": [
+    "lifetime", "ltd", "discount", "% off", "free", "deal", "launch",
+    "open source", "api", "automation", "acquire", "sale", "saas"
+  ]
+}

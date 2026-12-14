@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: kael-deal-radar-vip-bot
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn telegram_vip_bot:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_VIP_CHAT_ID
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: WHOP_CHECKOUT_URL
+        sync: false
+      - key: USDT_TRC20_ADDRESS
+        sync: false

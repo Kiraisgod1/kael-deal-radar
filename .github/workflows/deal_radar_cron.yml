@@ -1,0 +1,35 @@
+name: 24x7 Deal Radar Cron
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Run Autonomous Deal Radar
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_VIP_CHAT_ID: ${{ secrets.TELEGRAM_VIP_CHAT_ID }}
+          TELEGRAM_PUBLIC_CHAT_ID: ${{ secrets.TELEGRAM_PUBLIC_CHAT_ID }}
+          DISCORD_VIP_WEBHOOK: ${{ secrets.DISCORD_VIP_WEBHOOK }}
+          DISCORD_PUBLIC_WEBHOOK: ${{ secrets.DISCORD_PUBLIC_WEBHOOK }}
+        run: python -X utf8 radar_runner.py
+      - name: Persist SQLite Deduplication State
+        run: |
+          git config user.name "kael-radar-bot"
+          git config user.email "cubaloop@users.noreply.github.com"
+          git add -f data/radar_state.db
+          git diff --staged --quiet || git commit -m "chore: update radar_state.db [skip ci]"
+          git push
