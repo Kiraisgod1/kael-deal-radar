@@ -43,12 +43,19 @@ def maybe_groq_boost(item: dict) -> dict:
             f"Evaluate this opportunity for ROI/urgency in 1 short Spanish sentence (max 22 words): "
             f"Title: {item['title']} | Info: {item['compensation_or_deal']} | Source: {item['source']}"
         )
-        for model_name in ("openai/gpt-oss-20b", "qwen/qwen3.8-27b", "llama-3.1-8b-instant"):
+        # Tiered cost/speed routing (RouterArena pattern): deep tier for score >= 85, fast tier otherwise
+        if item["score"] >= 85:
+            models = ("qwen/qwen3.8-27b", "openai/gpt-oss-20b")
+            max_toks = 90
+        else:
+            models = ("openai/gpt-oss-20b", "qwen/qwen3.8-27b")
+            max_toks = 65
+        for model_name in models:
             try:
                 resp = client.chat.completions.create(
                     model=model_name,
                     messages=[{"role": "user", "content": prompt}],
-                    max_tokens=70,
+                    max_tokens=max_toks,
                     temperature=0.2,
                 )
                 txt = (resp.choices[0].message.content or "").strip()
